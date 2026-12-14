@@ -20,7 +20,7 @@ export function MainMenu() {
             Missão de Proteção da Amazônia
           </span>
           <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white">
-            {view === 'options' ? 'Opções' : 'Brigada Florestal 3D'}
+            {view === 'options' ? 'Opções' : 'Fogo Zero'}
           </h1>
           {view === 'home' && (
             <p className="mt-2 text-sm text-slate-300">

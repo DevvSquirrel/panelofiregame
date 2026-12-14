@@ -1,4 +1,4 @@
-# panelofiregame
+# Fogo Zero
 
 Jogo 3D de combate a incêndios na Floresta Amazônica desenvolvido com **Three.js**, **React Three Fiber**, **Rapier**, **Zustand**, **Howler.js** e **Tailwind CSS**.
 
