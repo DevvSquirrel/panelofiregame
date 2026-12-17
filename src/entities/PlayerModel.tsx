@@ -1,7 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type MutableRefObject } from 'react'
 import * as THREE from 'three'
-import { HandheldTablet } from './HandheldTablet'
 
 export interface PlayerAnimState {
   speed: number
@@ -9,7 +8,6 @@ export interface PlayerAnimState {
   isGrounded: boolean
   facingAngle: number
   isSpraying: boolean
-  tabletOpen: boolean
 }
 
 interface PlayerModelProps {
@@ -33,7 +31,7 @@ export function PlayerModel({ animRef }: PlayerModelProps) {
   const currentAngleRef = useRef(Math.PI)
 
   useFrame((state, delta) => {
-    const { speed, vy, isGrounded, facingAngle, isSpraying, tabletOpen } = animRef.current
+    const { speed, vy, isGrounded, facingAngle, isSpraying } = animRef.current
     const smooth = 1 - Math.exp(-12 * delta)
 
     // Rotação suave para a direção do movimento (menor arco)
@@ -92,14 +90,6 @@ export function PlayerModel({ animRef }: PlayerModelProps) {
       targetRightArm = -1.45
     }
 
-    // Ao consultar o Painel do Fogo, ergue o braço esquerdo segurando o tablet e inclina a cabeça
-    let targetHeadYaw = 0
-    if (tabletOpen) {
-      targetLeftArm = -1.35
-      targetHeadBob = 0.24
-      targetHeadYaw = -0.22
-    }
-
     const lerpRate = 1 - Math.exp(-16 * delta)
 
     if (leftLegRef.current) {
@@ -146,11 +136,6 @@ export function PlayerModel({ animRef }: PlayerModelProps) {
       headRef.current.rotation.x = THREE.MathUtils.lerp(
         headRef.current.rotation.x,
         targetHeadBob,
-        lerpRate,
-      )
-      headRef.current.rotation.y = THREE.MathUtils.lerp(
-        headRef.current.rotation.y,
-        targetHeadYaw,
         lerpRate,
       )
     }
@@ -330,9 +315,6 @@ export function PlayerModel({ animRef }: PlayerModelProps) {
             </mesh>
           ))}
         </group>
-
-        {/* Tablet 3D "Painel do Fogo" na mão do brigadista */}
-        <HandheldTablet />
 
         {/* Perna esquerda */}
         <group ref={leftLegRef} position={[-0.14, 0.62, 0]}>

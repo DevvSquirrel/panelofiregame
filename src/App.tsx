@@ -14,18 +14,6 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const state = useGameStore.getState()
-
-      if (e.code === 'Tab') {
-        e.preventDefault()
-        state.toggleTablet()
-        return
-      }
-
-      if (e.code === 'Escape' && state.tabletOpen) {
-        state.closeTablet()
-        return
-      }
-
       if (e.code === 'KeyP' || e.code === 'Escape') {
         state.togglePause()
       }

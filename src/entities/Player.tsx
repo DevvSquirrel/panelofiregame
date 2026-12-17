@@ -61,7 +61,6 @@ export function Player() {
     isGrounded: true,
     facingAngle: Math.PI,
     isSpraying: false,
-    tabletOpen: false,
   })
 
   const phase = useGameStore((s) => s.phase)
@@ -76,8 +75,7 @@ export function Player() {
     const domElement = gl.domElement
 
     const onMouseDown = (e: MouseEvent) => {
-      const { phase: p, tabletOpen } = useGameStore.getState()
-      if (p !== 'playing' || tabletOpen) return
+      if (useGameStore.getState().phase !== 'playing') return
       if (e.button === 0) {
         if (document.pointerLockElement !== domElement) {
           domElement.requestPointerLock?.()
@@ -98,8 +96,8 @@ export function Player() {
     }
 
     const onMouseMove = (e: MouseEvent) => {
-      const { phase: p, tabletOpen, mouseSensitivity } = useGameStore.getState()
-      if (p !== 'playing' || tabletOpen) return
+      const { phase: p, mouseSensitivity } = useGameStore.getState()
+      if (p !== 'playing') return
       const isLocked = document.pointerLockElement === domElement
       if (!isLocked && !isRightDraggingRef.current) return
 
@@ -113,8 +111,7 @@ export function Player() {
     }
 
     const onWheel = (e: WheelEvent) => {
-      const { phase: p, tabletOpen } = useGameStore.getState()
-      if (p !== 'playing' || tabletOpen) return
+      if (useGameStore.getState().phase !== 'playing') return
       distanceRef.current = THREE.MathUtils.clamp(
         distanceRef.current + e.deltaY * 0.004,
         MIN_DISTANCE,
@@ -137,17 +134,16 @@ export function Player() {
     }
   }, [gl])
 
-  // Libera o cursor ao pausar, abrir tablet ou terminar
-  const tabletOpen = useGameStore((s) => s.tabletOpen)
+  // Libera o cursor ao pausar ou terminar
   useEffect(() => {
-    if (phase !== 'playing' || tabletOpen) {
+    if (phase !== 'playing') {
       isMouseDownRef.current = false
       playerSpray.active = false
       if (document.pointerLockElement === gl.domElement) {
         document.exitPointerLock?.()
       }
     }
-  }, [phase, tabletOpen, gl])
+  }, [phase, gl])
 
   useEffect(() => {
     const body = bodyRef.current
@@ -179,7 +175,7 @@ export function Player() {
       const rightInput = (right ? 1 : 0) - (left ? 1 : 0)
 
       const mouseIdle = performance.now() - lastMouseMoveRef.current > 200
-      if (rightInput !== 0 && mouseIdle && !store.tabletOpen) {
+      if (rightInput !== 0 && mouseIdle) {
         yawRef.current -= rightInput * CAMERA_FOLLOW_TURN_SPEED * delta
       }
 
@@ -296,7 +292,7 @@ export function Player() {
       store.setEnvironmentFlags(isNearFire, isRefilling)
 
       // Só dispara água se tiver água no tanque
-      const wantsSpray = Boolean((spray || isMouseDownRef.current) && !store.tabletOpen)
+      const wantsSpray = Boolean(spray || isMouseDownRef.current)
       const isSpraying = wantsSpray && store.water > 0
 
       if (isSpraying) {
@@ -309,7 +305,6 @@ export function Player() {
       animRef.current.vy = vy
       animRef.current.isGrounded = isGrounded
       animRef.current.isSpraying = isSpraying
-      animRef.current.tabletOpen = store.tabletOpen
 
       // Som de pegadas na terra/folhagem enquanto caminha no chão
       if (isGrounded && horizontalSpeed > 0.6) {
@@ -320,7 +315,7 @@ export function Player() {
       const activeFireRatio = Math.max(0, (store.totalFires - store.extinguished) / store.totalFires)
       audio.updateAmbience(true, muted, maxFireAudioProximity, activeFireRatio)
 
-      if (isSpraying || store.tabletOpen) {
+      if (isSpraying) {
         animRef.current.facingAngle = yaw + Math.PI
       } else if (horizontalSpeed > 0.1) {
         animRef.current.facingAngle = Math.atan2(vx, vz)
@@ -346,44 +341,25 @@ export function Player() {
     } else {
       animRef.current.speed = 0
       animRef.current.isSpraying = false
-      animRef.current.tabletOpen = false
       playerSpray.active = false
       audio.updateAmbience(false, muted, 0, 0)
     }
 
-    // Câmera em 3ª pessoa (aproxima sobre o ombro quando o brigadista olha o Painel do Fogo)
+    // Câmera em 3ª pessoa seguindo atrás do brigadista
     const yaw = yawRef.current
     const pitch = pitchRef.current
     const distance = distanceRef.current
     const smooth = 1 - Math.exp(-10 * delta)
     const pivotY = pos.y + 0.85
 
-    if (store.phase === 'playing' && store.tabletOpen) {
-      const camForwardX = -Math.sin(yaw)
-      const camForwardZ = -Math.cos(yaw)
-      const camRightX = Math.cos(yaw)
-      const camRightZ = -Math.sin(yaw)
+    const horizDist = Math.cos(pitch) * distance
+    const camX = pos.x + Math.sin(yaw) * horizDist
+    const camZ = pos.z + Math.cos(yaw) * horizDist
+    const minCamY = getTerrainHeight(camX, camZ) + 0.65
+    const camY = Math.max(minCamY, pivotY + Math.sin(pitch) * distance)
 
-      desiredCameraPos.current.set(
-        pos.x + camRightX * 0.94 - camForwardX * 0.62,
-        pos.y + 0.56,
-        pos.z + camRightZ * 0.94 - camForwardZ * 0.62,
-      )
-      lookTarget.current.set(
-        pos.x + camRightX * 0.72 + camForwardX * 0.68,
-        pos.y + 0.47,
-        pos.z + camRightZ * 0.72 + camForwardZ * 0.68,
-      )
-    } else {
-      const horizDist = Math.cos(pitch) * distance
-      const camX = pos.x + Math.sin(yaw) * horizDist
-      const camZ = pos.z + Math.cos(yaw) * horizDist
-      const minCamY = getTerrainHeight(camX, camZ) + 0.65
-      const camY = Math.max(minCamY, pivotY + Math.sin(pitch) * distance)
-
-      desiredCameraPos.current.set(camX, camY, camZ)
-      lookTarget.current.set(pos.x, pivotY, pos.z)
-    }
+    desiredCameraPos.current.set(camX, camY, camZ)
+    lookTarget.current.set(pos.x, pivotY, pos.z)
 
     state.camera.position.lerp(desiredCameraPos.current, smooth)
     cameraTarget.current.lerp(lookTarget.current, smooth)

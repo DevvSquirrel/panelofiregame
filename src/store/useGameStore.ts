@@ -25,7 +25,6 @@ interface GameState {
   totalTime: number
   nearFire: boolean
   refilling: boolean
-  tabletOpen: boolean
   muted: boolean
   masterVolume: number
   musicVolume: number
@@ -39,8 +38,6 @@ interface GameState {
   startGame: () => void
   goToMenu: () => void
   togglePause: () => void
-  toggleTablet: () => void
-  closeTablet: () => void
   resetGame: () => void
   extinguishFire: (fireId: number) => void
   tickTimer: (delta: number) => void
@@ -71,7 +68,6 @@ export const useGameStore = create<GameState>((set) => ({
   totalTime: TOTAL_GAME_TIME,
   nearFire: false,
   refilling: false,
-  tabletOpen: false,
   muted: false,
   masterVolume: 0.85,
   musicVolume: 0.85,
@@ -83,7 +79,7 @@ export const useGameStore = create<GameState>((set) => ({
   rescueToast: null,
   animalsSaved: 0,
 
-  startGame: () => set({ phase: 'playing', tabletOpen: false }),
+  startGame: () => set({ phase: 'playing' }),
 
   goToMenu: () => {
     worldTelemetry.reset()
@@ -91,12 +87,12 @@ export const useGameStore = create<GameState>((set) => ({
       phase: 'menu',
       gameOverReason: null,
       extinguished: 0,
+      extinguishedIds: [],
       health: 100,
       water: MAX_WATER_CAPACITY,
       timeLeft: TOTAL_GAME_TIME,
       nearFire: false,
       refilling: false,
-      tabletOpen: false,
       activeCard: null,
       shownCardIds: [],
       rescueToast: null,
@@ -107,18 +103,10 @@ export const useGameStore = create<GameState>((set) => ({
 
   togglePause: () =>
     set((state) => {
-      if (state.phase === 'playing') return { phase: 'paused', tabletOpen: false }
+      if (state.phase === 'playing') return { phase: 'paused' }
       if (state.phase === 'paused') return { phase: 'playing' }
       return state
     }),
-
-  toggleTablet: () =>
-    set((state) => {
-      if (state.phase !== 'playing') return state
-      return { tabletOpen: !state.tabletOpen }
-    }),
-
-  closeTablet: () => set({ tabletOpen: false }),
 
   resetGame: () => {
     worldTelemetry.reset()
@@ -132,7 +120,6 @@ export const useGameStore = create<GameState>((set) => ({
       timeLeft: TOTAL_GAME_TIME,
       nearFire: false,
       refilling: false,
-      tabletOpen: false,
       activeCard: null,
       shownCardIds: [],
       rescueToast: null,
@@ -169,7 +156,6 @@ export const useGameStore = create<GameState>((set) => ({
           timeLeft: 0,
           phase: 'gameover',
           gameOverReason: 'time',
-          tabletOpen: false,
           nearFire: false,
         }
       }
@@ -185,7 +171,6 @@ export const useGameStore = create<GameState>((set) => ({
           health: 0,
           phase: 'gameover',
           gameOverReason: 'burned',
-          tabletOpen: false,
           nearFire: false,
         }
       }

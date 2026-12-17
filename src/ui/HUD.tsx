@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { audio } from '../assets/audio'
 import { ANIMAL_SPOTS, EDUCATIONAL_CARDS } from '../game/worldData'
 import { useGameStore } from '../store/useGameStore'
+import { FirePanelHUD } from './FirePanelHUD'
 import { MainMenu } from './MainMenu'
 import { OptionsPanel } from './OptionsPanel'
 
@@ -25,7 +26,6 @@ export function HUD() {
     timeLeft,
     nearFire,
     refilling,
-    tabletOpen,
     muted,
     masterVolume,
     musicVolume,
@@ -34,7 +34,6 @@ export function HUD() {
     animalsSaved,
     goToMenu,
     togglePause,
-    toggleTablet,
     resetGame,
     dismissCard,
     clearRescueToast,
@@ -181,7 +180,7 @@ export function HUD() {
             )}
             {phase === 'playing' && waterLiters === 0 && !refilling && (
               <p className="rounded-md bg-amber-500/20 px-2 py-1 text-center text-xs font-semibold text-amber-300">
-                Sem água! Consulte o Painel do Fogo (Tab)
+                Sem água! Veja o ponto azul no Painel do Fogo
               </p>
             )}
           </div>
@@ -214,16 +213,6 @@ export function HUD() {
 
           {/* Botões superiores direitos */}
           <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
-            {phase === 'playing' && (
-              <button
-                type="button"
-                onClick={toggleTablet}
-                className="cursor-pointer rounded-lg border border-orange-400/35 bg-slate-950/80 px-3 py-2 text-sm font-semibold text-amber-300 backdrop-blur-md transition hover:bg-slate-800"
-              >
-                {tabletOpen ? 'Guardar Painel [Tab]' : 'Painel do fogo [Tab]'}
-              </button>
-            )}
-
             <button
               type="button"
               onClick={toggleMute}
@@ -329,7 +318,7 @@ export function HUD() {
           </div>
         )}
 
-        {phase === 'playing' && won && !tabletOpen && (
+        {phase === 'playing' && won && (
           <div className="pointer-events-auto mx-auto max-w-md rounded-2xl border border-emerald-400/40 bg-slate-950/90 p-7 text-center shadow-2xl backdrop-blur-lg">
             <h2 className="text-2xl font-extrabold text-emerald-400">Amazônia Salva!</h2>
             <p className="mt-2 text-sm text-slate-300">
@@ -357,15 +346,17 @@ export function HUD() {
           </div>
         )}
 
-        {/* Rodapé com controles + Card Educativo */}
+        {/* Rodapé: Painel do Fogo fixo no canto inferior esquerdo + controles + Card Educativo */}
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="rounded-xl border border-white/10 bg-slate-950/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md">
-            <span className="font-semibold text-white">WASD</span> Mover ·{' '}
-            <span className="font-semibold text-white">Espaço</span> Pular ·{' '}
-            <span className="font-semibold text-sky-300">Clique Esq. / F</span> Jato d&apos;água ·{' '}
-            <span className="font-semibold text-amber-300">Tab</span> Painel do fogo ·{' '}
-            <span className="font-semibold text-white">Mouse</span> Câmera ·{' '}
-            <span className="font-semibold text-white">P / Esc</span> Pausar
+          <div className="flex flex-col items-start gap-2.5">
+            {phase === 'playing' && <FirePanelHUD />}
+            <div className="rounded-xl border border-white/10 bg-slate-950/75 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-md">
+              <span className="font-semibold text-white">WASD</span> Mover ·{' '}
+              <span className="font-semibold text-white">Espaço</span> Pular ·{' '}
+              <span className="font-semibold text-sky-300">Clique Esq. / F</span> Jato d&apos;água ·{' '}
+              <span className="font-semibold text-white">Mouse</span> Câmera ·{' '}
+              <span className="font-semibold text-white">P / Esc</span> Pausar
+            </div>
           </div>
 
           {/* Card educativo ampliado (5 curiosidades ao longo do jogo, 22s na tela) */}

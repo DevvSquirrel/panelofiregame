@@ -111,10 +111,6 @@ export function MainMenu() {
                   Disparar jato d&apos;água
                 </li>
                 <li>
-                  <span className="font-semibold text-amber-300">Tab:</span> Abrir / guardar o
-                  tablet Painel do Fogo
-                </li>
-                <li>
                   <span className="font-semibold text-white">Mouse / Scroll:</span> Girar câmera e
                   zoom
                 </li>
@@ -127,9 +123,10 @@ export function MainMenu() {
             <div className="rounded-2xl border border-emerald-500/20 bg-emerald-950/30 p-4 text-xs leading-relaxed text-slate-300">
               <p className="mb-1 font-bold text-emerald-300 uppercase">Objetivo da Missão</p>
               Apague todos os {totalFires} focos em até 5 minutos antes que o fogo consuma a
-              floresta. Priorize os focos críticos no{' '}
-              <span className="font-semibold text-amber-300">Painel do Fogo (Tab)</span>, mantenha
-              distância segura das chamas e reabasteça sua água na Base Central ou no Lago Oeste.
+              floresta. Acompanhe as prioridades no{' '}
+              <span className="font-semibold text-amber-300">Painel do Fogo</span> no canto
+              inferior esquerdo, mantenha distância segura das chamas e reabasteça sua água na Base
+              Central ou no Lago Oeste.
             </div>
 
             <div className="flex gap-2.5">
